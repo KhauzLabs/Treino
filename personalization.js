@@ -5,6 +5,7 @@ const persist=()=>{db.profiles[db.active].state=s;localStorage.setItem(key,JSON.
 s=db.profiles[db.active].state;save=persist;
 const goals={maintain:'Manutenção',bulk:'Bulk / ganho muscular',cut:'Cut / perda de gordura',recomp:'Recomposição'};
 function targets(p){if(!p||p.restrict||p.age<18||p.weight/(p.height/100)**2<18.5)return null;const b=10*p.weight+6.25*p.height-5*p.age+(p.sex==='m'?5:-161);const maintenance=b*p.activity;const kcal=Math.round(maintenance*(p.goal==='bulk'?1.08:p.goal==='cut'?.90:1)/10)*10;const protein=Math.round(1.6*p.weight),fat=Math.round(Math.max(.8*p.weight,kcal*.25/9));const carbs=Math.round((kcal-4*protein-9*fat)/4);return kcal>=1500&&carbs>=0?{kcal,protein,fat,carbs}:null}
+window.fitnessTargets=targets;
 const p=()=>db.profiles[db.active];
 function field(label,name,value,min,max,step=1){return '<label>'+label+'</label><input required name="'+name+'" type="number" min="'+min+'" max="'+max+'" step="'+step+'" value="'+esc(value??'')+'">'}
 function select(label,name,values,value){return '<label>'+label+'</label><select name="'+name+'">'+Object.entries(values).map(([k,v])=>'<option value="'+esc(k)+'" '+(String(value)===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>'}
