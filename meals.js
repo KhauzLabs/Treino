@@ -6,8 +6,8 @@ const templates=[
 ['Lanche',['Pão integral',80],['Iogurte grego natural magro',200],['Maçã crua',150]],
 ['Jantar',['Salmão cozinhado',150],['Batata cozida',250],['Cenoura crua',100],['Azeite',10]]
 ];
-function generate(q,t,db){if(!q||!t||!db)return null;if(q.avoid&&q.avoid.trim())return null;
-const meals=templates.map(([name,...items])=>({name,items:items.map(([n,g])=>({food:db.find(x=>x.name===n),g}))}));if(meals.some(m=>m.items.some(x=>!x.food)))return null;
+function generate(q,t,db,dayIndex=0){if(!q||!t||!db)return null;if(q.avoid&&q.avoid.trim())return null;
+const variants=[['Peito de frango cozinhado','Arroz branco cozido','Salmão cozinhado','Batata cozida'],['Atum em água escorrido','Massa cozida','Peito de frango cozinhado','Quinoa cozida'],['Salmão cozinhado','Batata cozida','Tofu firme','Arroz branco cozido'],['Peito de frango cozinhado','Quinoa cozida','Camarão cozido','Massa cozida'],['Tofu firme','Arroz branco cozido','Salmão cozinhado','Batata cozida'],['Camarão cozido','Massa cozida','Peito de frango cozinhado','Arroz branco cozido'],['Atum em água escorrido','Batata cozida','Tofu firme','Quinoa cozida']];const v=variants[dayIndex%7];const daily=templates.map((m,i)=>i===1||i===3?[m[0],[v[i===1?0:2],m[1][1]],[v[i===1?1:3],m[2][1]],...m.slice(3)]:m);const meals=daily.map(([name,...items])=>({name,items:items.map(([n,g])=>({food:db.find(x=>x.name===n),g}))}));if(meals.some(m=>m.items.some(x=>!x.food)))return null;
 const all=meals.flatMap(m=>m.items);const sum=items=>items.reduce((a,x)=>{for(const k of ['kcal','p','c','f'])a[k]+=x.food[k]*x.g/100;return a},{kcal:0,p:0,c:0,f:0});
 const factor=t.kcal/sum(all).kcal;for(const x of all)x.g=Math.max(5,Math.round(x.g*factor/5)*5);
 return {meals:meals.map(m=>({...m,total:sum(m.items)})),total:sum(all)}}
