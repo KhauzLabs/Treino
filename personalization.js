@@ -3,7 +3,7 @@
 const key='treinoProfiles3';let db;try{db=JSON.parse(localStorage.getItem(key))}catch{};if(!db||!db.profiles)db={active:0,profiles:[{name:'O meu perfil',state:JSON.parse(JSON.stringify(s))}]};
 if(db.profiles.length>1){localStorage.setItem('treinoProfiles3MigrationBackup',JSON.stringify(db));db.profiles=[db.profiles[db.active]||db.profiles[0]];db.active=0;}
 const persist=()=>{db.profiles[db.active].state=s;localStorage.setItem(key,JSON.stringify(db))};
-s=db.profiles[db.active].state;save=persist;persist();window.exportFitness=()=>JSON.stringify(db);window.importFitness=raw=>{const x=JSON.parse(raw);if(!x||!Array.isArray(x.profiles)||x.profiles.length!==1||!x.profiles[0]?.state||typeof x.profiles[0].name!=='string')throw Error('Formato inválido');localStorage.setItem(key+'RestoreBackup',JSON.stringify(db));localStorage.setItem(key,JSON.stringify({...x,active:0}));location.reload()};
+s=db.profiles[db.active].state;save=persist;persist();window.exportFitness=()=>JSON.stringify(db);
 const goals={maintain:'Manutenção',bulk:'Bulk / ganho muscular',cut:'Cut / perda de gordura',recomp:'Recomposição'};
 function targets(p){if(!p||p.restrict||p.age<18||p.weight/(p.height/100)**2<18.5)return null;const b=10*p.weight+6.25*p.height-5*p.age+(p.sex==='m'?5:-161);const maintenance=b*p.activity;const kcal=Math.round(maintenance*(p.goal==='bulk'?1.08:p.goal==='cut'?.90:1)/10)*10;const protein=Math.round(1.6*p.weight),fat=Math.round(Math.max(.8*p.weight,kcal*.25/9));const carbs=Math.round((kcal-4*protein-9*fat)/4);return kcal>=1500&&carbs>=0?{kcal,protein,fat,carbs}:null}
 window.fitnessTargets=targets;
